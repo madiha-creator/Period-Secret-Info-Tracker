@@ -96,7 +96,13 @@ export default function Home() {
     </form>
   );
   if (!session) return <Keypad onDone={unlock} error={error} />;
-  if (session.fake) return <main><h1>My Diary</h1><textarea rows="12" placeholder="Write here..." /></main>;
+  if (session.fake) return (
+    <main className="app y">
+      <header><span /><button className="pill" onClick={() => setSession(null)}>Lock</button></header>
+      <h1>My Diary</h1>
+      <textarea rows="12" placeholder="Write here..." />
+    </main>
+  );
 
   const Screen = TABS[tab];
   const tabButton = (t) => <button key={t} aria-pressed={t === tab} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>;
