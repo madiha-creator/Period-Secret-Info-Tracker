@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Didi – Nameless Health App</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=Caveat:wght@700&display=swap">
+<style>
+:root{--y:#ffd21f;--k:#0f0f0f;--b:#2563ff;--r:#3b0f0f;--w:#fff9e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font:400 16px/1.5 Archivo,system-ui,sans-serif;background:var(--k);color:var(--k);overflow-x:hidden}
+h1,h2{font-family:"Archivo Black",Archivo,Impact,sans-serif;line-height:.92;letter-spacing:-.03em}
+#ld{position:fixed;inset:0;z-index:99;background:var(--k);display:grid;place-items:center;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#ld canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+#ld.go canvas{opacity:1}
+#ld.out{transform:translateY(-100%)}
+.x{width:46px;height:46px;position:relative;animation:sp 1.6s ease-in-out infinite;z-index:2}
+.x i{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--y)}
+.x i:nth-child(1){left:0;top:0}.x i:nth-child(2){right:0;top:0}.x i:nth-child(3){left:0;bottom:0}.x i:nth-child(4){right:0;bottom:0}.x i:nth-child(5){left:15px;top:15px;border-radius:4px}
+@keyframes sp{50%{transform:rotate(90deg) scale(1.25)}}
+nav{position:fixed;z-index:50;top:max(14px,env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 18px;pointer-events:none}
+nav>*{pointer-events:auto}
+.pill{border:2px solid var(--k);background:var(--y);color:var(--k);border-radius:99px;padding:5px 14px;font:800 11px Archivo,sans-serif;text-decoration:none;letter-spacing:.04em}
+.pill:hover{background:var(--k);color:var(--y)}
+nav div{display:flex;gap:6px}
+.lg{position:absolute;left:50%;transform:translateX(-50%);background:var(--k);color:var(--y);border-color:var(--y)}
+section{min-height:100svh;padding:90px 6vw 70px;position:relative;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start;overflow:hidden}
+.y{background:var(--y)}.k{background:var(--k);color:var(--w)}.b{background:var(--b);color:#fff}.r{background:var(--r);color:var(--w)}
+section h2{font-size:clamp(40px,9vw,120px);margin-bottom:22px;max-width:14ch}
+.tag{font:700 italic 26px Caveat,cursive;margin-bottom:6px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:10px}
+.card{border:2px solid currentColor;border-radius:18px;padding:18px;font-size:15px}
+.card b{display:block;font:800 17px Archivo;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:5vw;align-items:center}
+@media(max-width:800px){.two{grid-template-columns:1fr}.lg{display:none}}
+.rv{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(30px);transition:all .8s cubic-bezier(.2,.7,.2,1)}
+.in .rv{opacity:1;clip-path:inset(0);transform:none}
+.in .rv:nth-child(2){transition-delay:.1s}.in .rv:nth-child(3){transition-delay:.2s}.in .rv:nth-child(4){transition-delay:.3s}
+/* hero */
+#hero{padding:0;align-items:center;text-align:center}
+#hero h1{font-size:clamp(120px,34vw,520px);position:relative;z-index:1}
+#hero h1 span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ready #hero h1 span{transform:none}.ready #hero h1 span:nth-child(2){transition-delay:.1s}.ready #hero h1 span:nth-child(3){transition-delay:.2s}.ready #hero h1 span:nth-child(4){transition-delay:.3s}
+#hero svg.sw{position:absolute;left:0;top:30%;width:100%;height:50%;z-index:2;pointer-events:none}
+.sw path{fill:none;stroke:var(--k);stroke-width:34;stroke-linecap:round;stroke-dasharray:1600;stroke-dashoffset:1600}
+.ready .sw path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s .6s ease-out}
+.scr{position:absolute;z-index:3;font:700 clamp(40px,10vw,120px) Caveat,cursive;color:var(--y);right:8vw;top:52%;rotate:-8deg;opacity:0;transition:opacity .6s 1.8s;-webkit-text-stroke:2px var(--k)}
+.ready .scr{opacity:1}
+#ph{position:absolute;z-index:4;left:50%;top:50%;width:min(210px,46vw);aspect-ratio:.5;margin:-25% 0 0 -105px;transform:translate(-50%,-50%) rotate(var(--rx,0deg));margin:0;animation:fl 4s ease-in-out infinite;background:#1b1b1b;border:5px solid #333;border-radius:30px;padding:10px;box-shadow:0 30px 60px #0006}
+@keyframes fl{50%{translate:0 -14px}}
+.sc{height:100%;background:var(--y);border-radius:20px;padding:14px 10px;font-size:11px;color:var(--k);display:flex;flex-direction:column;gap:8px}
+.ring{width:84px;height:84px;border-radius:50%;margin:6px auto;border:9px solid var(--k);border-right-color:transparent;display:grid;place-items:center;font:800 18px Archivo;animation:sp 6s linear infinite}
+.ring em{font-style:normal;animation:sp 6s linear infinite reverse}
+.ck{background:var(--k);color:var(--y);padding:6px 8px;border-radius:10px;font-weight:600}
+.arr{position:absolute;bottom:26px;left:50%;font-size:26px;animation:bn 1.4s infinite;z-index:5}
+@keyframes bn{50%{transform:translateY(8px)}}
+/* widgets */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{border:2px solid currentColor;border-radius:99px;padding:6px 14px;font:600 14px Archivo;background:none;color:inherit;cursor:pointer;transition:.2s}
+.chip.on{background:var(--y);color:var(--k);border-color:var(--y);transform:scale(1.06)}
+.q{font:800 13px Archivo;margin-top:8px}
+.out{margin-top:6px;padding:16px;border-radius:16px;background:var(--y);color:var(--k);font-weight:600;min-height:64px}
+.btn{font:800 14px Archivo;background:var(--k);color:var(--y);border:0;border-radius:99px;padding:12px 22px;cursor:pointer}
+.y .btn{background:var(--k);color:var(--y)}.k .btn,.b .btn,.r .btn{background:var(--y);color:var(--k)}
+.code{font:800 clamp(40px,8vw,90px) "Archivo Black";transition:.4s}
+.code.x2{filter:blur(14px);opacity:.2}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:12px 16px;border-radius:18px;font-size:15px;opacity:0;transform:translateY(14px);transition:.5s}
+.in .bub{opacity:1;transform:none}.in .bub:nth-child(2){transition-delay:.9s}.in .bub:nth-child(3){transition-delay:1.8s}
+.me{align-self:flex-end;background:var(--y);color:var(--k)}.ai{background:#fff2;border:2px solid #fff4}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center}
+.pad button{height:64px;border-radius:50%;border:2px solid var(--k);background:none;font:800 22px Archivo;cursor:pointer;color:var(--k)}
+.pad button:active{background:var(--k);color:var(--y)}
+.dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--k)}.dots i.f{background:var(--k)}
+.sh{animation:shk .4s}@keyframes shk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.plan li{margin:0 0 10px 18px}
+.rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:8px}
+.rail a{width:10px;height:10px;border-radius:50%;background:#8888;border:2px solid var(--k);transition:.3s}
+.rail a.on{background:var(--y);transform:scale(1.5)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;clip-path:none;transform:none}}
+</style></head><body>
+<div id="ld"><canvas></canvas><div class="x"><i></i><i></i><i></i><i></i><i></i></div></div>
+<nav><div><a class="pill" href="/">OPEN APP</a></div><a class="pill lg" href="#hero" id="gn">Guest #4821</a><div><a class="pill" href="#s3">FEATURES</a><a class="pill" href="#s6">SECRET</a><a class="pill" href="#s9">HELP</a></div></nav>
+<div class="rail" id="rail"></div>
+
+<section id="hero" class="y" data-n="Home">
+<h1 aria-label="Didi"><span>D</span><span>i</span><span>d</span><span>i</span></h1>
+<svg class="sw" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M20 230 C180 60 330 60 420 170 S640 290 760 160 S920 60 985 110"/></svg>
+<div class="scr">no name</div>
+<div id="ph"><div class="sc"><b style="font:800 12px Archivo">Guest #4821</b><div class="ring"><em>Day 3</em></div><div class="ck">Period late? 3 days</div><div class="ck" style="background:#fff;color:var(--k)">Pain: back</div><div style="margin-top:auto;opacity:.7">Tracker data stays on this phone</div></div></div>
+<span class="arr">↓</span></section>
+
+<section id="s2" class="k" data-n="Problem"><span class="tag rv">what is the real problem?</span><h2 class="rv">Girls stay silent.</h2>
+<div class="grid">
+<div class="card rv"><b>Late periods</b>She panics and has no one to ask.</div>
+<div class="card rv"><b>Scary searches</b>PCOS, white discharge, pain, mood swings: online results can be frightening.</div>
+<div class="card rv"><b>Shame and fear</b>Shy to tell Mum, scared to visit a doctor.</div>
+<div class="card rv"><b>Data leaks</b>Many tracker apps ask for name, email, phone or location.</div></div>
+<p class="rv" style="margin-top:22px;font:800 20px Archivo;color:var(--y)">Our answer: no name, no number, no photo. Still real help.</p></section>
+
+<section id="s3" class="y" data-n="Entry"><div class="two"><div><span class="tag rv">no-identity entry</span><h2 class="rv">Sign-up? None.</h2><p class="rv">No name, email or phone. A random guest code is created when you start. One button deletes your data.</p></div>
+<div class="rv"><div class="code" id="gc">Guest #4821</div><br><button class="btn" id="del">Delete my all data</button><p id="dm" style="margin-top:12px;font-weight:600"></p></div></div></section>
+
+<section id="s4" class="b" data-n="Checker"><div class="two"><div><span class="tag rv">anonymous symptom checker</span><h2 class="rv">Just tap.</h2><p class="rv">No typing. The app does not diagnose, it only guides.</p></div>
+<div class="rv" id="chk">
+<div class="q">Is your period late?</div><div class="chips" data-g="late"><button class="chip">1-2 days</button><button class="chip">3-7 days</button><button class="chip">10+ days</button></div>
+<div class="q">Where is the pain?</div><div class="chips" data-g="pain"><button class="chip">Tummy</button><button class="chip">Back</button><button class="chip">Head</button></div>
+<div class="q">How is your mood?</div><div class="chips" data-g="mood"><button class="chip">Angry</button><button class="chip">Crying</button><button class="chip">Tired</button></div>
+<div class="q">Discharge colour?</div><div class="chips" data-g="dis"><button class="chip">White</button><button class="chip">Yellow / green</button><button class="chip">Blood-like</button></div>
+<div class="out" id="co">Tap the options above to see guidance here.</div></div></div></section>
+
+<section id="s5" class="k" data-n="Didi AI"><div class="two"><div><span class="tag rv">anonymous chat</span><h2 class="rv">Didi and a doctor.</h2><p class="rv">An AI explains things like an older sister. The doctor sees only your age group and question, never a name.</p></div>
+<div class="chat"><div class="bub me">Didi, my period is 8 days late. What should I do?</div><div class="bub ai"><b>Didi:</b> Stay calm. Stress and poor sleep can delay a period. Do you have any pain or bleeding?</div><div class="bub ai">Doctor replies appear inside the app under your guest code.</div></div></div></section>
+
+<section id="s6" class="y" data-n="Secret"><div class="two"><div><span class="tag rv">secret mode</span><h2 class="rv">Look like Notes.</h2><p class="rv">The icon and name look like a notes app. It opens with a PIN. If someone forces you, a fake PIN shows only a blank diary.</p><p class="rv" style="font-weight:800">Try it: real PIN 1234, fake PIN 0000.</p></div>
+<div class="rv" id="pw"><div class="dots" id="dt"><i></i><i></i><i></i><i></i></div><div class="pad" id="pd"></div><div class="out" id="po" style="margin-top:16px;background:var(--k);color:var(--y)">Enter PIN</div></div></div></section>
+
+<section id="s7" class="b" data-n="Community"><span class="tag rv">nameless talk</span><h2 class="rv">Anonymous community.</h2>
+<div class="grid"><div class="card rv">“My first period came at school. Here is what I did.”<br><small>Example post</small></div><div class="card rv">No DMs.<br>No profiles.<br>No photo uploads.<br><small>Posts are checked before they appear.</small></div><div class="card rv">“A hot water bottle helped my back pain.”<br><small>Example post</small></div></div></section>
+
+<section id="s8" class="r" data-n="Vault"><div class="two"><div><span class="tag rv">period + health vault</span><h2 class="rv">Your tracker stays on your phone.</h2></div>
+<div class="grid" style="grid-template-columns:1fr"><div class="card rv"><b>Period dates</b>Not on a server, only on your phone.</div><div class="card rv"><b>Mood, pain, medicine</b>Only on your own phone.</div><div class="card rv"><b>Lost phone?</b>The data is encrypted and locked with your PIN.</div></div></div></section>
+
+<section id="s9" class="y" data-n="Extras"><span class="tag rv">3 extra features</span><h2 class="rv">Help beyond tracking.</h2>
+<div class="grid">
+<div class="card rv"><b>Explain (Mum / Teacher)</b>“What does a girl need during periods?” So family understands, without lectures.</div>
+<div class="card rv" style="background:var(--k);color:var(--y)"><b>Emergency help</b>Severe pain or bleeding: “Tell an adult now”, with Rescue 1122 and Edhi 115. A checked clinic list for Karachi, Lahore and Islamabad is coming.</div>
+<div class="card rv"><b>Offline mode</b>Low internet: the tracker and basic information work offline.</div></div></section>
+
+<section id="s10" class="k" data-n="Plan"><span class="tag rv">13 day plan</span><h2 class="rv">2 people, 1 app.</h2>
+<div class="tabs rv"><button class="chip on" data-t="0">Member 1: Lead + Frontend</button><button class="chip" data-t="1">Member 2: Backend + AI</button></div>
+<ul class="plan rv" id="pl"></ul>
+<p class="rv" style="margin-top:12px;opacity:.8">Tech: Next.js + Upstash on Vercel. A free AI API, no custom model.</p></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* loader */
+const cv=$('#ld canvas'),cx=cv.getContext('2d');let t0=performance.now(),run=true;
+function dr(n){if(!run)return;const w=cv.width=innerWidth,h=cv.height=innerHeight,t=(n-t0)/400,g=38;
+cx.fillStyle='#ffd21f';cx.fillRect(0,0,w,h);
+for(let y=0;y<h/g+1;y++)for(let x=0;x<w/g+1;x++){const px=x*g+(y%2?g/2:0),py=y*g,s=(Math.sin(t+x*.5+y*.4)+1)/2*g*.7;
+cx.fillStyle='#0f0f0f';cx.fillRect(px-s/2,py-s/2,s,s);
+if((x+y)%5==0){cx.fillStyle=['#2563ff','#ff3d8b','#18d6a0'][(x+y)%3];cx.beginPath();cx.arc(px+g/2,py+g/2,4,0,7);cx.fill()}}
+requestAnimationFrame(dr)}
+$('#ld').classList.add('go');requestAnimationFrame(dr);
+setTimeout(()=>{$('#ld').classList.add('out');document.body.classList.add('ready');setTimeout(()=>{run=false;$('#ld').remove()},1000)},2600);
+/* reveal + rail */
+const secs=$$('section'),rail=$('#rail');
+secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.title=s.dataset.n;rail.append(a)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');$$('.rail a').forEach((a,i)=>a.classList.toggle('on',secs[i]===e.target))}}),{threshold:.35});
+secs.forEach(s=>io.observe(s));
+/* phone tilt */
+addEventListener('pointermove',e=>$('#ph').style.setProperty('--rx',((e.clientX/innerWidth-.5)*14)+'deg'));
+/* guest code + delete */
+const rc=()=>'Guest #'+(1000+Math.floor(Math.random()*9000));
+$('#del').onclick=()=>{const c=$('#gc');c.classList.add('x2');$('#dm').textContent='Everything is deleted.';setTimeout(()=>{const n=rc();c.textContent=n;$('#gn').textContent=n;c.classList.remove('x2');$('#dm').textContent='A new anonymous code was created.'},1100)};
+/* checker */
+const sel={};
+$$('#chk .chips').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;[...g.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');sel[g.dataset.g]=b.textContent;chk()});
+function chk(){const w=[];if(sel.late=='10+ days')w.push('Period 10 or more days late.');
+if(sel.dis=='Yellow / green')w.push('Unusual discharge colour.');
+if(sel.dis=='Blood-like'&&sel.late)w.push('Late period with blood-like discharge.');
+if(sel.pain=='Tummy'&&sel.late=='10+ days')w.push('Tummy pain with a late period.');
+$('#co').innerHTML=(w.length?'<b>Please ask a doctor about:</b><br>'+w.join('<br>'):'<b>No warning sign in this demo.</b> If you feel worried, ask a doctor.')+'<br><small>This is a guide, not a diagnosis.</small>'}
+/* PIN */
+let pin='';const pd=$('#pd');
+'123456789 0'.split('').forEach(k=>{const b=document.createElement('button');b.textContent=k==' '?'':k;if(k==' ')b.style.visibility='hidden';else b.onclick=()=>{if(pin.length<4)pin+=k;up()};pd.append(b)});
+function up(){$$('#dt i').forEach((d,i)=>d.classList.toggle('f',i<pin.length));if(pin.length<4)return;const o=$('#po');
+if(pin=='1234')o.innerHTML='Real app: Day 3, back pain, tired. Vault opened.';
+else if(pin=='0000')o.innerHTML='<i>My diary</i><br>(Blank page. No data.)';
+else{$('#pw').classList.add('sh');o.textContent='Wrong PIN';setTimeout(()=>$('#pw').classList.remove('sh'),400)}
+setTimeout(()=>{pin='';$$('#dt i').forEach(d=>d.classList.remove('f'))},900)}
+/* plan */
+const P=[['App design in Figma or React','Home, Tracker, Chat and Community screens','Presentation and pitch'],['Anonymous guest ID','AI chatbot with simple prompts','Saving tracker data only on the phone']];
+function pl(i){$('#pl').innerHTML=P[i].map(x=>'<li>'+x+'</li>').join('')}pl(0);
+$$('.tabs .chip').forEach(b=>b.onclick=()=>{$$('.tabs .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');pl(+b.dataset.t)});
+</script></body></html>
