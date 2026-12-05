@@ -1,0 +1,35 @@
+:root { --y: #ffd21f; --k: #0f0f0f; --b: #2563ff; --r: #3b0f0f; --w: #fff9e6; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 16px/1.5 Archivo, system-ui, sans-serif; background: var(--y); color: var(--k); }
+h1, h2 { font-family: "Archivo Black", Archivo, Impact, sans-serif; line-height: 1; letter-spacing: -.03em; margin: 14px 0; }
+h1 { font-size: 56px; } h2 { font-size: 36px; } h3 { font-size: 14px; margin-top: 14px; }
+p, ul { margin: 10px 0; } ul { padding-left: 20px; }
+body > main, body > form { max-width: 520px; margin: 0 auto; padding: 24px 18px; min-height: 100svh; }
+.app.y { --fg: var(--k); --bg: var(--y); } .app.k { --fg: var(--w); --bg: var(--k); }
+.app.b { --fg: #fff; --bg: var(--b); } .app.r { --fg: var(--w); --bg: var(--r); }
+.app { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+header { display: flex; justify-content: space-between; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+button, input, select, textarea { font: inherit; border-radius: 99px; border: 2px solid currentColor; padding: 8px 16px; margin: 4px 4px 4px 0; }
+button { background: var(--k); color: var(--y); border-color: var(--k); font-weight: 800; cursor: pointer; }
+.k button, .b button, .r button { background: var(--y); color: var(--k); border-color: var(--y); }
+input, select, textarea { background: #fff; color: var(--k); border-color: var(--k); }
+textarea { border-radius: 18px; min-height: 90px; } textarea, .wide { width: 100%; }
+.app nav button, .app .chip, .app header .pill, .app .danger { background: transparent; color: inherit; border-color: currentColor; }
+.app nav button { font-size: 12px; padding: 5px 12px; text-transform: uppercase; }
+.pill { font-size: 12px; font-weight: 800; border: 2px solid; border-radius: 99px; padding: 5px 14px; }
+.app nav button[aria-pressed="true"], .app .chip[aria-pressed="true"] { background: var(--y); color: var(--k); border-color: var(--y); }
+.app.y nav button[aria-pressed="true"], .app.y .chip[aria-pressed="true"] { background: var(--k); color: var(--y); border-color: var(--k); }
+.app .danger { margin-top: 32px; }
+a { color: inherit; font-weight: 800; }
+.card { border: 2px solid currentColor; border-radius: 18px; padding: 16px; margin: 12px 0; }
+.bub { max-width: 88%; width: fit-content; padding: 12px 16px; border-radius: 18px; margin: 10px 0; }
+.bub.me { margin-left: auto; background: var(--y); color: var(--k); } .bub.ai { background: #fff2; border: 2px solid #fff4; }
+.ring { width: 130px; height: 130px; border-radius: 50%; border: 12px solid var(--k); border-right-color: transparent; display: grid; place-items: center; font: 800 24px Archivo, sans-serif; margin: 12px auto; }
+.lock { text-align: center; }
+.dots { display: flex; gap: 12px; justify-content: center; margin: 24px 0; }
+.dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--k); } .dots i.f { background: var(--k); }
+.pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; justify-content: center; }
+.pad button { height: 68px; margin: 0; padding: 0; border-radius: 50%; background: none; color: var(--k); font-size: 22px; }
+.pad button:active { background: var(--k); color: var(--y); }
+.src { display: inline-block; font-size: 11px; font-weight: 800; border: 2px solid currentColor; border-radius: 99px; padding: 0 8px; margin-left: 6px; }

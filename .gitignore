@@ -1,0 +1,8 @@
+node_modules
+.next
+.env*
+!.env.example
+
+# Real dataset files (license unknown; do not redistribute)
+data-science/data/FedCycle*
+data-science/data/real*
