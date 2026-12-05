@@ -1,51 +1,172 @@
 # Notes (anonymous period health app)
+# Period Secret Info Tracker
 
-## Deploy on Vercel
-1. Push this folder (the one containing `vercel.json` and `package.json`) to a GitHub repository, then import that repository in Vercel.
-2. The root `vercel.json` deploys the Next.js `app` and Python `data-science` services together. The app is public on all paths; Python is internal and reached through the `DATA_SCIENCE_URL` binding. Vercel injects this binding automatically; do not add it as an environment variable.
-3. Project > Storage > add Upstash Redis (free plan) and connect it.
-4. Settings > Environment Variables: DOCTOR_KEY, AI_API_URL, AI_API_KEY, AI_MODEL (see .env.example).
-5. Redeploy. The model lab at `/data-science` calls the public Next.js route `/api/data-science/benchmark`, which privately calls Python `/benchmark`. That endpoint summarizes only `data-science/data/synthetic_cycles.csv`; no user cycle data is sent to Python.
-6. Doctor and moderator page: /doctor
+A private period and health helper for girls who feel they cannot ask anyone. No name, no email, no phone number, no photo, no location. In the app it looks like a plain notes app called **Notes**.
 
-## Run locally
-Copy .env.example to .env.local and fill it. Run `npm install`, install `data-science/requirements.txt`, then use `vercel dev` to run both services together (requires the Vercel CLI). Logic tests: `npm test`.
-Install `data-science/requirements-train.txt` for local model training.
+**Live app:** https://period-secret-info-tracker.vercel.app/
 
-## Be honest in the pitch
-- No name, email, phone or location is asked. Do not claim "impossible to trace": hosting providers can see IP addresses.
-- Tracker data stays on the phone, encrypted. A short numeric PIN can still be guessed by a skilled person with the phone's data.
-- Chat messages go to the AI provider. Doctor questions and posts are stored in Upstash.
-- The fake PIN hides the app from a casual look, not from an expert.
-- Say "female doctor" only once a real, verified doctor holds the key.
+> This app gives general guidance only. It is **not** a doctor and does not diagnose anything. If you are worried, tell a trusted adult and see a doctor.
 
-## Before real users
-- A doctor should review lib/symptoms.js, the AI prompt and the Family page.
-- Fill lib/clinics.js with checked clinics only.
-- Someone must moderate posts daily.
-- The urgent-word filter is basic and will miss things.
+---
 
-## Data science (data-science/)
-- Predictions (next period, mood by cycle part) run **on the phone** in `lib/predict.js`. No health data goes to a server.
-- `data-science/train.py` runs on a laptop: it backtests four ways to predict cycle length on held-out people, picks the best, and writes `lib/model.js`.
-- The shipped `lib/model.js` and `lib/facts.js` are trained on the real Marquette file (1,665 cycles, 159 women), checked on 25 women held out from training. That is a small test group, so say "about 2 days off on average in our test", not more. `generate_synthetic.py` is only for demos and tests.
-- The CSV itself is NOT in this zip or repo (license unknown). Keep it only on your laptop; the app does not need it to run.
-- To train on real data (recommended): "Menstrual Cycle Data" by nikitabisht on Kaggle, https://www.kaggle.com/datasets/nikitabisht/menstrual-cycle-data . The Kaggle page credits the original source: Marquette University, https://epublications.marquette.edu/data_nfp/7/ . File `FedCycleData071012.csv`, 80 columns, one row per cycle. Kaggle shows its license as "Unknown": credit Marquette, keep the CSV out of the repo (it is in .gitignore), and check the Marquette page for terms.
-  Put the file in `data-science/data/` and run:
-  `python train.py --real data/FedCycleData071012.csv --id-col ClientID --order-col CycleNumber --length-col LengthofCycle`
-  Limits to say out loud: these are cycles of women who tracked fertility signs, not teenagers, and cycle lengths only (no mood data).
-- Another option with dates: University of Utah Hive dataset (`--start-col` / `--end-col`), see its README for column names.
-- Mood patterns use only the user's own logs; no public dataset was used for mood.
-- Setup: `pip install -r requirements-train.txt`, then `python generate_synthetic.py` and `python train.py` inside `data-science/`.
+## The problem
 
-## Pages
-- `/` the app (looks like Notes)
-- `/about.html` showcase page for judges (from your design, in English)
-- `/doctor` doctor and moderator page
+- A late period can make a girl panic, and she often has no one to ask.
+- Searching online for PCOS, discharge, pain or mood swings brings up frightening results.
+- Many girls feel shy telling their mother and scared to visit a doctor.
+- Many tracker apps ask for a name, email, phone number or location, so leaking that data is a real worry.
 
-## Didi answers: dataset first, AI second
-- `lib/answers.js` answers common questions (normal cycle length, irregular, late, ovulation, luteal phase) from `lib/facts.js`, on the phone. Tag: "Research data".
-- Anything else goes to the AI (Groq etc., via `/api/chat`). Tag: "AI generated". If the AI is down, a safe fallback message points to the Check, Doctor and Emergency tabs.
-- `facts.js` is empty until you train on the real file. Pass the credit text, for example:
-  `python train.py --real data/FedCycleData071012.csv --id-col ClientID --order-col CycleNumber --length-col LengthofCycle --credit "a Marquette University research dataset (via Kaggle)"`
-- Urgent words ("faint", "every hour"...) always get the safety message first.
+## Try it live (for judges and testers)
+
+1. Open the live app and choose two different 6-digit PINs: your **real PIN** and a **fake PIN**.
+2. Scroll to the very bottom, tick **Demo mode (for video)** and press **Load demo data**. The app fills in sample period dates and mood logs and opens the Insights tab.
+3. Explore the tabs: **Tracker, Insights, Check, Didi, Doctor, Community, Family, Emergency**.
+4. Press **Lock**, then enter the **fake PIN**. You will see a plain "My Diary" page, which is what someone sees if they force you to open the app.
+5. Use **Clear tracker** to remove the demo data, or **Delete My All Data** to start over.
+
+Demo data only changes what is stored on your own device.
+
+## Features
+
+### Private by design
+- **No sign-up.** On first use the app makes a random guest code (for example `Guest #4821`). There is no account.
+- **PIN lock with a fake PIN.** The real PIN opens the app. The fake PIN opens a blank diary. The app locks itself when you leave the tab.
+- **Looks like Notes.** The app name and icon are plain on purpose.
+- **Delete My All Data.** One button removes your tracker data from the phone and your questions and posts from the server.
+
+### Tracker and Insights
+- Save period start dates and a daily log: mood, pain level (None, Mild, Medium, Strong), pain details and medicine.
+- **Insights** shows a predicted range for the next period, a chart of your cycle lengths and your own mood pattern for each part of the cycle. With no data yet, it shows a clearly marked example.
+- Everything is calculated **on your device**. Tracker data is encrypted with your PIN and stored only on the phone.
+
+### Symptom checker
+- Tap only, no typing. Each question says whether to choose one answer or all that apply.
+- Warning signs (very heavy bleeding, sudden or unbearable pain, fainting, fever with tummy pain) are marked and trigger an urgent banner.
+- The result is split into what was noticed, what can help at home, and when to get help the same day. It guides and never diagnoses.
+
+### Didi, the helper chat
+1. **Safety first.** Urgent words get a safety message with emergency numbers.
+2. **Research data second.** Common questions (normal cycle length, irregular cycles, late periods, ovulation, luteal phase) are answered from real dataset numbers on the phone. Tag: *Research data*.
+3. **AI last.** Anything else goes to an AI model. Tag: *AI generated*. If the AI cannot be reached, the app shows a safe message pointing to the other tabs.
+
+### Ask a doctor and community
+- **Ask a doctor:** the doctor sees only the age group and the question, never a name. Answers appear inside the app.
+- **Nameless Talk:** an anonymous community with no profiles, no direct messages and no photos. Posts with phone numbers, links, emails or social media names are rejected. Every post is checked by a moderator before it appears, and any post can be reported.
+- A protected **/doctor** page lets a doctor or moderator answer questions and approve or remove posts.
+
+### Family and emergency
+- **Family:** a short page for mothers and teachers about what a girl needs during her period.
+- **Emergency:** Rescue 1122 and Edhi 115 with one-tap calling, and a space for checked clinics in Karachi, Lahore and Islamabad (the list is still being collected).
+- **Works offline:** the app shell and tracker keep working with low or no internet.
+
+## What stays where
+
+| Data | Where it lives |
+|---|---|
+| Period dates, mood, pain, medicine | Only on your phone, encrypted with your PIN |
+| Predictions and mood patterns | Calculated on your phone |
+| Research-data answers from Didi | Calculated on your phone |
+| Questions to Didi that the dataset cannot answer | Sent to the AI provider, no name or account attached |
+| Doctor questions and community posts | Saved on the server under a hashed guest ID, so you can delete them |
+| IP address | Used briefly (hashed) only to stop spam |
+
+## Data science
+
+Predictions use real cycle data rather than guesses.
+
+- **Dataset:** "Menstrual Cycle Data" on Kaggle by nikitabisht, which credits the original source, Marquette University (https://epublications.marquette.edu/data_nfp/7/). It holds 1,665 cycles from 159 women. Kaggle lists its license as "Unknown", so the raw file is **not** included in this repository. Only summary numbers are kept.
+- **Method:** `data-science/train.py` compares four ways to predict the next cycle length on women held out from training, then exports the best one for the app. It uses the woman's own recent cycles, blended with the population average when she has few cycles.
+- **Results on 25 held-out women:**
+
+| Method | Average error |
+|---|---|
+| Population average | 3.06 days |
+| Last cycle | 2.94 days |
+| Own average (last 6 cycles) | 2.20 days |
+| **Own average + population (used by the app)** | **2.19 days** |
+
+  The predicted range contained the real cycle length 83% of the time.
+- **Mood patterns** use only the user's own logs. No public dataset was used for mood.
+
+The data comes from women who track fertility signs. It is **not** from teenagers, and the test group is small. Treat the numbers as a guide.
+
+## Tech stack
+
+- **App:** Next.js, React, plain CSS
+- **Privacy:** Web Crypto (AES-GCM, key from the PIN with PBKDF2), service worker for offline use
+- **Server and storage:** Next.js API routes with Upstash Redis
+- **AI:** any OpenAI-compatible chat API (Groq in the live app)
+- **Data science:** Python, pandas, NumPy, Matplotlib
+- **Tests:** Node.js built-in test runner
+
+## Project structure
+
+```text
+app/
+  page.js            PIN screen, fake diary, navigation, demo mode
+  screens.js         Tracker, Insights, Check, Didi, Doctor, Community, Family, Emergency
+  doctor/page.js     Doctor and moderator page
+  api/               ask, posts, chat, me, doctor routes
+lib/
+  vault.js           PIN encryption (on-device)
+  predict.js         Next-period range and mood pattern
+  symptoms.js        Symptom checker rules
+  answers.js         Dataset-first answers for Didi
+  safety.js          Urgent-word and contact-info filters
+  model.js           Prediction settings written by train.py
+  facts.js           Dataset facts written by train.py
+  clinics.js         Checked clinic list
+data-science/
+  train.py           Backtest, model export, charts
+  generate_synthetic.py   Simulated data for tests and demos
+public/
+  manifest.json, sw.js, about.html
+test/                Logic tests
+```
+
+## Run it locally
+
+You need Node.js 20 or newer and an Upstash Redis database (free plan is enough).
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev
+```
+|
+
+Run the logic tests:
+
+```bash
+npm test
+```
+
+### Retrain the model (optional)
+
+```bash
+cd data-science
+pip install -r requirements.txt
+python generate_synthetic.py      # simulated data, only for testing the code
+
+# with the real dataset downloaded from Kaggle (keep the CSV out of git)
+python train.py --real data/FedCycleData071012.csv \
+  --id-col ClientID --order-col CycleNumber --length-col LengthofCycle \
+  --credit "a Marquette University research dataset (via Kaggle)"
+```
+
+This rewrites `lib/model.js` and `lib/facts.js`, which the app reads.
+
+## Honest limits
+
+- **Not a hiding place from experts.** A short numeric PIN can be guessed by a skilled person who has the phone's data, and the fake PIN is meant for a casual look.
+- **Not untraceable.** The app asks for no personal details, but hosting providers can still see network addresses, so it should not be called impossible to trace.
+- **AI can be wrong.** AI replies are tagged and are never a diagnosis.
+- **Clinic list is empty for now.** Only clinics that have been checked will be added.
+- **Moderation is manual.** A person must review community posts.
+- **Forgotten PIN means lost data.** Tracker data cannot be recovered without the PIN.
+- **Medical content needs review.** A doctor should review the symptom rules, the AI instructions and the Family page before wide use.
+
+## Credits
+
+- Cycle data: Marquette University, shared on Kaggle by nikitabisht.
+- Built as a hackathon project.
