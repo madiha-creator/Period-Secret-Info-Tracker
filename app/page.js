@@ -5,6 +5,8 @@ import { Tracker, Insights, Checker, Chat, Ask, Community, Family, Emergency } f
 
 const TABS = { Tracker, Insights, Check: Checker, Didi: Chat, Doctor: Ask, Community, Family, Emergency };
 
+const MAIN = ['Tracker', 'Insights', 'Check', 'Didi'];
+const MORE = ['Doctor', 'Community', 'Family'];
 const THEME = { Tracker: 'y', Insights: 'y', Check: 'b', Didi: 'k', Doctor: 'k', Community: 'b', Family: 'y', Emergency: 'r' };
 
 function Keypad({ onDone, error }) {
@@ -97,10 +99,14 @@ export default function Home() {
   if (session.fake) return <main><h1>My Diary</h1><textarea rows="12" placeholder="Write here..." /></main>;
 
   const Screen = TABS[tab];
+  const tabButton = (t) => <button key={t} aria-pressed={t === tab} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>;
   return (
     <main className={`app ${THEME[tab]}`}>
       <header><span className="pill">Guest #{session.data.code}</span><button className="pill" onClick={() => setSession(null)}>Lock</button></header>
-      <nav>{Object.keys(TABS).map((t) => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</nav>
+      <nav aria-label="Main menu">
+        <div className="tabs main">{MAIN.map(tabButton)}</div>
+        <div className="tabs more"><span>More</span>{MORE.map(tabButton)}<button className="sos" aria-pressed={tab === 'Emergency'} aria-current={tab === 'Emergency' ? 'page' : undefined} onClick={() => setTab('Emergency')}>Emergency</button></div>
+      </nav>
       <Screen data={session.data} update={update} />
       <button className="danger" onClick={wipe}>Delete My All Data</button>
     </main>

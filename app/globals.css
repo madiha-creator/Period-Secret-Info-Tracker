@@ -4,7 +4,7 @@ body { font: 400 16px/1.5 Archivo, system-ui, sans-serif; background: var(--y); 
 h1, h2 { font-family: "Archivo Black", Archivo, Impact, sans-serif; line-height: 1; letter-spacing: -.03em; margin: 14px 0; }
 h1 { font-size: 56px; } h2 { font-size: 36px; } h3 { font-size: 14px; margin-top: 14px; }
 p, ul { margin: 10px 0; } ul { padding-left: 20px; }
-body > main, body > form { max-width: 520px; margin: 0 auto; padding: 24px 18px; min-height: 100svh; }
+body > main, body > form { max-width: 520px; margin: 0 auto; padding: 24px 18px 48px; min-height: 100svh; }
 .app.y { --fg: var(--k); --bg: var(--y); } .app.k { --fg: var(--w); --bg: var(--k); }
 .app.b { --fg: #fff; --bg: var(--b); } .app.r { --fg: var(--w); --bg: var(--r); }
 .app { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
@@ -33,3 +33,28 @@ a { color: inherit; font-weight: 800; }
 .pad button { height: 68px; margin: 0; padding: 0; border-radius: 50%; background: none; color: var(--k); font-size: 22px; }
 .pad button:active { background: var(--k); color: var(--y); }
 .src { display: inline-block; font-size: 11px; font-weight: 800; border: 2px solid currentColor; border-radius: 99px; padding: 0 8px; margin-left: 6px; }
+
+/* navigation: 4 main tabs, then a smaller "More" row with Emergency always visible */
+.tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.tabs.main { flex-wrap: nowrap; gap: 4px; }
+.tabs.main button { font-size: 12px; padding: 8px 12px; margin: 0; flex: 1 1 auto; }
+.tabs.more span { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: .7; margin-right: 2px; }
+.app nav button[aria-pressed="true"] { box-shadow: 0 3px 0 0 currentColor; }
+.app nav button.sos, .app nav button.sos[aria-pressed="true"], .app.y nav button.sos[aria-pressed="true"], .app.k nav button.sos[aria-pressed="true"] { background: #d92d20; color: #fff; border-color: #d92d20; }
+.app nav button.sos[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff; }
+
+/* headings and spacing inside screens */
+section h3 { font-size: 15px; margin: 22px 0 8px; scroll-margin-top: 16px; }
+section h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 4px; }
+.hint { font-weight: 600; font-size: 12px; opacity: .8; margin-left: 6px; }
+.card.soft { border-width: 1px; border-color: #0f0f0f55; padding: 20px; }
+.card.soft h3 { margin-top: 0; }
+.card.demo { border-style: dashed; }
+
+/* symptom checker */
+.chip { margin-bottom: 6px; }
+.app .chip.flag { border-style: dashed; }
+.app .chip.flag[aria-pressed="true"], .app.b .chip.flag[aria-pressed="true"] { background: #d92d20; color: #fff; border: 2px solid #fff; }
+.urgent-banner { background: #d92d20; color: #fff; border-radius: 18px; padding: 14px 16px; margin: 12px 0; }
+.result.urgent { background: #d92d20; color: #fff; border-color: #fff; }
+.result.ask { border-color: var(--y); }
