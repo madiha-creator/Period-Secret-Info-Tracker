@@ -40,7 +40,7 @@ export default function Home() {
   const [session, setSession] = useState(null); // { pin, data } or { fake: true }
   const [tab, setTab] = useState('Tracker');
   const [error, setError] = useState('');
-  const [demo, setDemo] = useState(false); // the demo buttons only appear when the address ends with ?demo=1
+  const [demo, setDemo] = useState(false); // ticked from the checkbox at the bottom, or by opening the address with ?demo=1
   const saving = useRef(Promise.resolve()); // saves run one after another, so quick taps never lose data
 
   useEffect(() => {
@@ -136,6 +136,7 @@ export default function Home() {
         <div className="tabs more"><span>More</span>{MORE.map(tabButton)}<button className="sos" aria-pressed={tab === 'Emergency'} aria-current={tab === 'Emergency' ? 'page' : undefined} onClick={() => setTab('Emergency')}>Emergency</button></div>
       </nav>
       <Screen data={session.data} update={update} />
+      <p><label><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} style={{ width: 20, height: 20, padding: 0, margin: '0 8px 0 0', verticalAlign: 'middle' }} />Demo mode (for video)</label></p>
       {demo && <p><button onClick={loadDemo}>Load demo data</button><button onClick={clearTracker}>Clear tracker</button></p>}
       <button className="danger" onClick={wipe}>Delete My All Data</button>
     </main>
