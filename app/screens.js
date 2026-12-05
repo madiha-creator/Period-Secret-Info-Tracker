@@ -194,6 +194,7 @@ export function Insights({ data }) {
     <section>
       <h2>Insights</h2>
       <p>Worked out on this phone from your own dates. Nothing is sent anywhere.</p>
+      <p><a href="/data-science">Explore the synthetic model lab</a></p>
       {!p && <p>Add the start date of your last period in the Tracker tab.</p>}
       {p && <div className="card">
         <h3>Next period</h3>

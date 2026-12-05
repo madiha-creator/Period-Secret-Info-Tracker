@@ -1,15 +1,16 @@
 # Notes (anonymous period health app)
 
 ## Deploy on Vercel
-1. Push this folder to a GitHub repository.
-2. Vercel > Add New Project > import the repository.
+1. Push this folder (the one containing `vercel.json` and `package.json`) to a GitHub repository, then import that repository in Vercel.
+2. The root `vercel.json` deploys the Next.js `app` and Python `data-science` services together. The app is public on all paths; Python is internal and reached through the `DATA_SCIENCE_URL` binding. Vercel injects this binding automatically; do not add it as an environment variable.
 3. Project > Storage > add Upstash Redis (free plan) and connect it.
 4. Settings > Environment Variables: DOCTOR_KEY, AI_API_URL, AI_API_KEY, AI_MODEL (see .env.example).
-5. Redeploy. Doctor and moderator page: /doctor
+5. Redeploy. The model lab at `/data-science` calls the public Next.js route `/api/data-science/benchmark`, which privately calls Python `/benchmark`. That endpoint summarizes only `data-science/data/synthetic_cycles.csv`; no user cycle data is sent to Python.
+6. Doctor and moderator page: /doctor
 
 ## Run locally
-Copy .env.example to .env.local, fill it, then: npm install && npm run dev
-Logic tests: npm test
+Copy .env.example to .env.local and fill it. Run `npm install`, install `data-science/requirements.txt`, then use `vercel dev` to run both services together (requires the Vercel CLI). Logic tests: `npm test`.
+Install `data-science/requirements-train.txt` for local model training.
 
 ## Be honest in the pitch
 - No name, email, phone or location is asked. Do not claim "impossible to trace": hosting providers can see IP addresses.
@@ -35,7 +36,7 @@ Logic tests: npm test
   Limits to say out loud: these are cycles of women who tracked fertility signs, not teenagers, and cycle lengths only (no mood data).
 - Another option with dates: University of Utah Hive dataset (`--start-col` / `--end-col`), see its README for column names.
 - Mood patterns use only the user's own logs; no public dataset was used for mood.
-- Setup: `pip install -r data-science/requirements.txt`, then `python generate_synthetic.py` and `python train.py` inside `data-science/`.
+- Setup: `pip install -r requirements-train.txt`, then `python generate_synthetic.py` and `python train.py` inside `data-science/`.
 
 ## Pages
 - `/` the app (looks like Notes)
