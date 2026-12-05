@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { open, seal } from '../lib/vault.js';
+import { toDay, fromDay, todayIso } from '../lib/predict.js';
 import { Tracker, Insights, Checker, Chat, Ask, Community, Family, Emergency } from './screens.js';
 
 const TABS = { Tracker, Insights, Check: Checker, Didi: Chat, Doctor: Ask, Community, Family, Emergency };
@@ -39,10 +40,12 @@ export default function Home() {
   const [session, setSession] = useState(null); // { pin, data } or { fake: true }
   const [tab, setTab] = useState('Tracker');
   const [error, setError] = useState('');
+  const [demo, setDemo] = useState(false); // the demo buttons only appear when the address ends with ?demo=1
   const saving = useRef(Promise.resolve()); // saves run one after another, so quick taps never lose data
 
   useEffect(() => {
     setBox(localStorage.getItem('vault'));
+    setDemo(new URLSearchParams(location.search).has('demo'));
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
     const lock = () => document.hidden && setSession(null);
     document.addEventListener('visibilitychange', lock);
@@ -72,6 +75,25 @@ export default function Home() {
     const pin = session.pin;
     setSession({ ...session, data });
     saving.current = saving.current.then(async () => localStorage.setItem('vault', await seal(pin, data)));
+  }
+
+  // Example data for recording a video. Dates are built from today, so "today" is always day 10 of the cycle.
+  function loadDemo() {
+    if (!confirm('Replace your tracker with example data? Use this only for a demo video.')) return;
+    const t = toDay(todayIso());
+    const s4 = t - 9, s3 = s4 - 28, s2 = s3 - 29, s1 = s2 - 28;
+    const day = (s, n) => fromDay(s + n - 1);
+    const log = (s, n, mood, pain = '') => ({ iso: day(s, n), mood, pain, medicine: '' });
+    const logs = [
+      log(s1, 25, 'Angry'), log(s2, 1, 'Tired', 'Medium (4-6), cramps'), log(s2, 2, 'Tired', 'Mild (1-3), back'),
+      log(s2, 24, 'Angry', 'Mild (1-3)'), log(s3, 1, 'Tired', 'Medium (4-6), cramps'), log(s3, 23, 'Angry'),
+      log(s4, 1, 'Tired', 'Medium (4-6), cramps'), log(s4, 7, 'Calm'), log(s4, 8, 'Calm'), log(s4, 10, 'Calm'),
+    ].sort((a, b) => b.iso.localeCompare(a.iso));
+    update({ ...session.data, periods: [s1, s2, s3, s4].map(fromDay), logs });
+    setTab('Insights');
+  }
+  function clearTracker() {
+    if (confirm('Remove all period dates and logs from this phone?')) { update({ ...session.data, periods: [], logs: [] }); setTab('Tracker'); }
   }
 
   async function wipe() {
@@ -114,6 +136,7 @@ export default function Home() {
         <div className="tabs more"><span>More</span>{MORE.map(tabButton)}<button className="sos" aria-pressed={tab === 'Emergency'} aria-current={tab === 'Emergency' ? 'page' : undefined} onClick={() => setTab('Emergency')}>Emergency</button></div>
       </nav>
       <Screen data={session.data} update={update} />
+      {demo && <p><button onClick={loadDemo}>Load demo data</button><button onClick={clearTracker}>Clear tracker</button></p>}
       <button className="danger" onClick={wipe}>Delete My All Data</button>
     </main>
   );
