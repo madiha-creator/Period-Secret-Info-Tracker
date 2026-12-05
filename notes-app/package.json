@@ -1,7 +1,0 @@
-{
-  "name": "notes-app",
-  "private": true,
-  "type": "module",
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "test": "node --test test/*.test.js" },
-  "dependencies": { "next": "^15.5.0", "react": "^19.0.0", "react-dom": "^19.0.0" }
-}
